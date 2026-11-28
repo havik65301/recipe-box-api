@@ -1,13 +1,7 @@
-"""Recipe Box API — BE104 course skeleton.
-
-A working Flask + SQLite CRUD API for recipes. It stores data perfectly —
-and it trusts everyone. There is no authentication and no authorization yet.
-That is the point: you will add both, lesson by lesson, in Units 2 and 3.
-"""
-
 import sqlite3
 
 from flask import Flask, g, jsonify, request
+from security import hash_password, verify_password
 
 DATABASE = "recipes.db"
 
@@ -127,6 +121,64 @@ def delete_recipe(recipe_id):
         return jsonify({"error": "recipe not found"}), 404
     return "", 204
 
+@app.post("/register")
+def register():
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "username, email, and password are required"}), 400
+
+    username = (data.get("username") or "").strip()
+    email = (data.get("email") or "").strip()
+    password = (data.get("password") or "").strip()
+
+    if not username or not email or not password:
+        return jsonify({"error": "username, email, and password are required"}), 400
+    
+    db = get_db()
+    password_hash = hash_password(password)
+
+    try:
+        cur = db.execute(
+            "INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)",
+            (username, email, password_hash),
+        )
+        db.commit()
+    except sqlite3.IntegrityError:
+        # 409 conflict
+        return jsonify({"error": "username or email already taken"}), 409
+
+    return (
+        jsonify(
+            {
+                "id": cur.lastrowid,
+                "username": username,
+                "email": email,
+            }
+        ),
+        201,
+    )
+
+@app.post("/login")
+def login():
+    data = request.get_json(silent=True)
+    if not data:
+        return jsonify({"error": "username, and password are required"}), 400
+    username = (data.get("username") or "").strip()
+    password = (data.get("password") or "").strip()
+
+    if not username or not password:
+        return jsonify({"error": "username and password are required"}), 400
+
+    db = get_db()
+    user = db.execute(
+        "SELECT id, username, password_hash FROM users WHERE username = ?",
+        (username,),
+    ).fetchone()
+
+    if not user or not verify_password(user["password_hash"], password):
+        return jsonify({"error": "invalid username or password"}), 401
+
+    return jsonify({"message": "login successful", "user_id": user["id"], "username": user["username"]}), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
