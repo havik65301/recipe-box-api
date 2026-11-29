@@ -1,9 +1,16 @@
 import sqlite3
+import os
+import jwt
 
+from dotenv import load_dotenv
 from flask import Flask, g, jsonify, request
 from security import hash_password, verify_password
+from datetime import datetime, timedelta
 
 DATABASE = "recipes.db"
+
+load_dotenv()
+JWT_SECRET = os.getenv("JWT_SECRET")
 
 app = Flask(__name__)
 
@@ -178,7 +185,19 @@ def login():
     if not user or not verify_password(user["password_hash"], password):
         return jsonify({"error": "invalid username or password"}), 401
 
-    return jsonify({"message": "login successful", "user_id": user["id"], "username": user["username"]}), 200
+    payload = {
+        "sub": str(user["id"]),
+        "exp": datetime.utcnow() + timedelta(minutes=60),
+    }
+
+    token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
+
+    return jsonify({
+        "message": "login successful",
+        "user_id": user["id"],
+        "username": user["username"],
+        "token": token,
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
