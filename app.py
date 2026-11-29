@@ -144,6 +144,7 @@ def update_recipe(recipe_id):
         return jsonify({"error": "invalid token"}), 401
 
     user_id = decoded.get("sub")
+    role = decoded.get("role", "user")  # 👈 default to 'user' if missing
 
     db = get_db()
 
@@ -161,7 +162,8 @@ def update_recipe(recipe_id):
     except ValueError:
         return jsonify({"error": "invalid user id in token"}), 401
 
-    if owner_id is None or owner_id != user_id_int:
+    # 🔐 Ownership OR admin override
+    if role != "admin" and (owner_id is None or owner_id != user_id_int):
         return jsonify({"error": "forbidden: you do not own this recipe"}), 403
 
     # 3️⃣ Existing update logic
@@ -213,6 +215,7 @@ def delete_recipe(recipe_id):
         return jsonify({"error": "invalid token"}), 401
 
     user_id = decoded.get("sub")
+    role = decoded.get("role", "user")  # 👈 default to 'user' if missing
 
     db = get_db()
 
@@ -230,7 +233,8 @@ def delete_recipe(recipe_id):
     except ValueError:
         return jsonify({"error": "invalid user id in token"}), 401
 
-    if owner_id is None or owner_id != user_id_int:
+    # 🔐 Ownership OR admin override
+    if role != "admin" and (owner_id is None or owner_id != user_id_int):
         return jsonify({"error": "forbidden: you do not own this recipe"}), 403
 
     db = get_db()
@@ -290,7 +294,7 @@ def login():
 
     db = get_db()
     user = db.execute(
-        "SELECT id, username, password_hash FROM users WHERE username = ?",
+        "SELECT id, username, password_hash, role FROM users WHERE username = ?",
         (username,),
     ).fetchone()
 
@@ -299,7 +303,8 @@ def login():
 
     payload = {
         "sub": str(user["id"]),
-        "exp": datetime.utcnow() + timedelta(minutes=60)
+        "exp": datetime.utcnow() + timedelta(minutes=60),
+        "role": user["role"]
     }
 
     token = jwt.encode(payload, JWT_SECRET, algorithm="HS256")
@@ -308,6 +313,7 @@ def login():
         "message": "login successful",
         "user_id": user["id"],
         "username": user["username"],
+        "role": user["role"],
         "token": token,
     }), 200
 
