@@ -46,3 +46,4 @@ The following behaviors must remain unchanged after the refactor:
 
 - Distinct responsibilities in app.py: 6
 - Acceptance list items: 6
+- After packaging, app/__init__.py has 248 lines.

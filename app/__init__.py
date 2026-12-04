@@ -7,7 +7,7 @@ from flask import Flask, request, jsonify, g
 from security import hash_password, verify_password, auth_required, enforce_recipe_owner_or_admin, JWT_SECRET
 from datetime import datetime, timedelta
 
-DATABASE = "recipes.db"
+DATABASE = "./recipes.db"
 
 load_dotenv()
 
@@ -188,6 +188,7 @@ def register():
         return jsonify({"error": "username, email, and password are required"}), 400
     
     password_hash = hash_password(password)
+    db = get_db()
 
     try:
         cur = db.execute(
@@ -245,6 +246,3 @@ def login():
         "role": user["role"],
         "token": token,
     }), 200
-
-if __name__ == "__main__":
-    app.run(debug=True)
