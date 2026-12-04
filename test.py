@@ -1,3 +1,8 @@
-from security import hash_password
+from app import create_app
 
-print(hash_password("TempUserPw!234"))
+app1 = create_app()
+app2 = create_app()
+
+print(app1 is app2)
+print(id(app1), id(app2))
+print(app1.name, app2.name)
