@@ -1,6 +1,9 @@
+import os
+
+
 class Config:
-    DEBUG = False
-    DATABASE = "./recipes.db"
+    DEBUG = os.getenv("DEBUG", "False")
+    DATABASE = os.getenv("DATABASE", "./recipes.db")
 
 class DevelopmentConfig(Config):
     DEBUG = True

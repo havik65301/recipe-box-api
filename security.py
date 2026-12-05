@@ -4,6 +4,8 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from flask import request, jsonify, g
 
 JWT_SECRET = os.getenv("JWT_SECRET")
+if not JWT_SECRET:
+    raise ValueError("JWT_SECRET environment variable is not set. Please set it in your .env file.")
 
 def hash_password(plain_password: str) -> str:
     """Return a one-way hash of the given plaintext password."""
