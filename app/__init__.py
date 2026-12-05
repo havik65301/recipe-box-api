@@ -3,24 +3,29 @@ import os
 import jwt
 
 from dotenv import load_dotenv
-from flask import Flask, request, jsonify, g
+from flask import Flask, request, jsonify, g, current_app
 from security import hash_password, verify_password, auth_required, enforce_recipe_owner_or_admin, JWT_SECRET
 from datetime import datetime, timedelta
-
-DATABASE = "./recipes.db"
+from app.config import Config, DevelopmentConfig, TestingConfig, ProductionConfig
 
 load_dotenv()
 
-def create_app():
+def get_db():
+    if "db" not in g:
+        g.db = sqlite3.connect(current_app.config["DATABASE"])
+        g.db.row_factory = sqlite3.Row
+        g.db.execute("PRAGMA foreign_keys = ON")
+    return g.db
+
+def create_app(config_name="development"):
     app = Flask(__name__)
-
-    def get_db():
-        if "db" not in g:
-            g.db = sqlite3.connect(DATABASE)
-            g.db.row_factory = sqlite3.Row
-            g.db.execute("PRAGMA foreign_keys = ON")
-        return g.db
-
+    app.config.from_object(Config)
+    if config_name == "development":
+        app.config.from_object(DevelopmentConfig)
+    elif config_name == "testing":
+        app.config.from_object(TestingConfig)
+    elif config_name == "production":
+        app.config.from_object(ProductionConfig)
 
     @app.teardown_appcontext
     def close_db(exception):

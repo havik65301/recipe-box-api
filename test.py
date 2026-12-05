@@ -1,8 +1,9 @@
 from app import create_app
 
-app1 = create_app()
-app2 = create_app()
+dev_app = create_app("development")
+prod_app = create_app("production")
 
-print(app1 is app2)
-print(id(app1), id(app2))
-print(app1.name, app2.name)
+print("dev DEBUG:", dev_app.config["DEBUG"])
+print("prod DEBUG:", prod_app.config["DEBUG"])
+print("dev TESTING:", dev_app.config.get("TESTING"))
+print("prod TESTING:", prod_app.config.get("TESTING"))
