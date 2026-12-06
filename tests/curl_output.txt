@@ -1,0 +1,48 @@
+GET /: 200 {"message": "Recipe Box API", "recipes": "/recipes"}
+POST /register: 201 {"email": "owner@example.test", "id": 1, "username": "owner"}
+POST /register: 201 {"email": "other@example.test", "id": 2, "username": "other"}
+POST /register: 409 {"error": "username or email already taken"}
+POST /register: 409 {"error": "username or email already taken"}
+POST /register: 400 {"error": "username, email, and password are required"}
+POST /register: 400 {"error": "username, email, and password are required"}
+POST /register: 400 {"error": "username, email, and password are required"}
+POST /register: 400 {"error": "username, email, and password are required"}
+POST /login: 200 {"message": "login successful", "role": "user", "token": {"sub": "1", "role": "user", "exp": "now + 3600s"}, "user_id": 1, "username": "owner"}
+POST /login: 400 {"error": "username, and password are required"}
+POST /login: 400 {"error": "username, and password are required"}
+POST /login: 400 {"error": "username and password are required"}
+POST /login: 401 {"error": "invalid username or password"}
+POST /login: 401 {"error": "invalid username or password"}
+POST /recipes: 401 {"error": "missing or invalid Authorization header"}
+POST /recipes: 400 {"error": "title and ingredients are required"}
+POST /recipes: 201 {"id": 1, "ingredients": "bread", "instructions": "", "is_public": true, "title": "Toast"}
+POST /recipes: 409 {"error": "a recipe with that title already exists"}
+POST /recipes: 201 {"id": 2, "ingredients": "salt", "instructions": "", "is_public": false, "title": "Secret"}
+GET /recipes: 200 [{"id": 1, "ingredients": "bread", "instructions": "", "is_public": true, "title": "Toast"}, {"id": 2, "ingredients": "salt", "instructions": "", "is_public": false, "title": "Secret"}]
+GET /recipes: 200 [{"id": 1, "ingredients": "bread", "instructions": "", "is_public": true, "title": "Toast"}, {"id": 2, "ingredients": "salt", "instructions": "", "is_public": false, "title": "Secret"}]
+GET /recipes/1: 200 {"id": 1, "ingredients": "bread", "instructions": "", "is_public": true, "title": "Toast"}
+GET /recipes/999: 404 {"error": "recipe not found"}
+GET /recipes/2: 401 {"error": "missing or invalid Authorization header"}
+GET /recipes/2: 401 {"error": "invalid token"}
+GET /recipes/2: 401 {"error": "token has expired"}
+GET /recipes/2: 200 {"id": 2, "ingredients": "salt", "instructions": "", "is_public": false, "title": "Secret"}
+GET /recipes/2: 403 {"error": "forbidden: you do not own this recipe"}
+GET /recipes/2: 403 {"error": "forbidden: you do not own this recipe"}
+GET /recipes/2: 401 {"error": "invalid user id in token"}
+PATCH /recipes/1: 401 {"error": "missing or invalid Authorization header"}
+PATCH /recipes/1: 403 {"error": "forbidden: you do not own this recipe"}
+PATCH /recipes/999: 404 {"error": "recipe not found"}
+PATCH /recipes/1: 400 {"error": "a JSON body is required"}
+PATCH /recipes/1: 400 {"error": "nothing to update"}
+PATCH /recipes/1: 409 {"error": "a recipe with that title already exists"}
+PATCH /recipes/1: 200 {"id": 1, "ingredients": "bread", "instructions": "Toast it", "is_public": false, "title": "Toast"}
+PATCH /recipes/1: 200 {"id": 1, "ingredients": "bread", "instructions": "Toast it", "is_public": false, "title": "Admin toast"}
+DELETE /recipes/1: 401 {"error": "missing or invalid Authorization header"}
+DELETE /recipes/1: 403 {"error": "forbidden: you do not own this recipe"}
+DELETE /recipes/1: 204 null
+DELETE /recipes/1: 404 {"error": "recipe not found"}
+DELETE /recipes/2: 204 null
+GET /recipes: 200 []
+GET /recipes/count: 200 {"count": 0}
+GET /recipes/count: 200 {"count": 1}
+45/45 existing requests passing; 2/2 new endpoint scenarios passing

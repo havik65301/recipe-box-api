@@ -1,0 +1,464 @@
+[
+  {
+    "request": "home",
+    "method": "GET",
+    "path": "/",
+    "status": 200,
+    "body": {
+      "message": "Recipe Box API",
+      "recipes": "/recipes"
+    }
+  },
+  {
+    "request": "register owner",
+    "method": "POST",
+    "path": "/register",
+    "status": 201,
+    "body": {
+      "email": "owner@example.test",
+      "id": 1,
+      "username": "owner"
+    }
+  },
+  {
+    "request": "register other",
+    "method": "POST",
+    "path": "/register",
+    "status": 201,
+    "body": {
+      "email": "other@example.test",
+      "id": 2,
+      "username": "other"
+    }
+  },
+  {
+    "request": "duplicate username",
+    "method": "POST",
+    "path": "/register",
+    "status": 409,
+    "body": {
+      "error": "username or email already taken"
+    }
+  },
+  {
+    "request": "duplicate email",
+    "method": "POST",
+    "path": "/register",
+    "status": 409,
+    "body": {
+      "error": "username or email already taken"
+    }
+  },
+  {
+    "request": "register missing fields None",
+    "method": "POST",
+    "path": "/register",
+    "status": 400,
+    "body": {
+      "error": "username, email, and password are required"
+    }
+  },
+  {
+    "request": "register missing fields {}",
+    "method": "POST",
+    "path": "/register",
+    "status": 400,
+    "body": {
+      "error": "username, email, and password are required"
+    }
+  },
+  {
+    "request": "register missing fields {'username': ' '}",
+    "method": "POST",
+    "path": "/register",
+    "status": 400,
+    "body": {
+      "error": "username, email, and password are required"
+    }
+  },
+  {
+    "request": "register missing fields {'username': 'x', 'email': 'x'}",
+    "method": "POST",
+    "path": "/register",
+    "status": 400,
+    "body": {
+      "error": "username, email, and password are required"
+    }
+  },
+  {
+    "request": "login",
+    "method": "POST",
+    "path": "/login",
+    "status": 200,
+    "body": {
+      "message": "login successful",
+      "role": "user",
+      "token": {
+        "sub": "1",
+        "role": "user",
+        "exp": "now + 3600s"
+      },
+      "user_id": 1,
+      "username": "owner"
+    }
+  },
+  {
+    "request": "login invalid None",
+    "method": "POST",
+    "path": "/login",
+    "status": 400,
+    "body": {
+      "error": "username, and password are required"
+    }
+  },
+  {
+    "request": "login invalid {}",
+    "method": "POST",
+    "path": "/login",
+    "status": 400,
+    "body": {
+      "error": "username, and password are required"
+    }
+  },
+  {
+    "request": "login invalid {'username': 'owner'}",
+    "method": "POST",
+    "path": "/login",
+    "status": 400,
+    "body": {
+      "error": "username and password are required"
+    }
+  },
+  {
+    "request": "login invalid {'username': 'owner', 'password': 'wrong'}",
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "body": {
+      "error": "invalid username or password"
+    }
+  },
+  {
+    "request": "login invalid {'username': 'absent', 'password': 'pw'}",
+    "method": "POST",
+    "path": "/login",
+    "status": 401,
+    "body": {
+      "error": "invalid username or password"
+    }
+  },
+  {
+    "request": "create unauthenticated",
+    "method": "POST",
+    "path": "/recipes",
+    "status": 401,
+    "body": {
+      "error": "missing or invalid Authorization header"
+    }
+  },
+  {
+    "request": "create invalid",
+    "method": "POST",
+    "path": "/recipes",
+    "status": 400,
+    "body": {
+      "error": "title and ingredients are required"
+    }
+  },
+  {
+    "request": "create",
+    "method": "POST",
+    "path": "/recipes",
+    "status": 201,
+    "body": {
+      "id": 1,
+      "ingredients": "bread",
+      "instructions": "",
+      "is_public": true,
+      "title": "Toast"
+    }
+  },
+  {
+    "request": "create duplicate",
+    "method": "POST",
+    "path": "/recipes",
+    "status": 409,
+    "body": {
+      "error": "a recipe with that title already exists"
+    }
+  },
+  {
+    "request": "create private",
+    "method": "POST",
+    "path": "/recipes",
+    "status": 201,
+    "body": {
+      "id": 2,
+      "ingredients": "salt",
+      "instructions": "",
+      "is_public": false,
+      "title": "Secret"
+    }
+  },
+  {
+    "request": "list anonymous",
+    "method": "GET",
+    "path": "/recipes",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "ingredients": "bread",
+        "instructions": "",
+        "is_public": true,
+        "title": "Toast"
+      },
+      {
+        "id": 2,
+        "ingredients": "salt",
+        "instructions": "",
+        "is_public": false,
+        "title": "Secret"
+      }
+    ]
+  },
+  {
+    "request": "list authenticated",
+    "method": "GET",
+    "path": "/recipes",
+    "status": 200,
+    "body": [
+      {
+        "id": 1,
+        "ingredients": "bread",
+        "instructions": "",
+        "is_public": true,
+        "title": "Toast"
+      },
+      {
+        "id": 2,
+        "ingredients": "salt",
+        "instructions": "",
+        "is_public": false,
+        "title": "Secret"
+      }
+    ]
+  },
+  {
+    "request": "read public",
+    "method": "GET",
+    "path": "/recipes/1",
+    "status": 200,
+    "body": {
+      "id": 1,
+      "ingredients": "bread",
+      "instructions": "",
+      "is_public": true,
+      "title": "Toast"
+    }
+  },
+  {
+    "request": "read missing",
+    "method": "GET",
+    "path": "/recipes/999",
+    "status": 404,
+    "body": {
+      "error": "recipe not found"
+    }
+  },
+  {
+    "request": "read private missing",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 401,
+    "body": {
+      "error": "missing or invalid Authorization header"
+    }
+  },
+  {
+    "request": "read private invalid",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 401,
+    "body": {
+      "error": "invalid token"
+    }
+  },
+  {
+    "request": "read private expired",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 401,
+    "body": {
+      "error": "token has expired"
+    }
+  },
+  {
+    "request": "read private owner",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 200,
+    "body": {
+      "id": 2,
+      "ingredients": "salt",
+      "instructions": "",
+      "is_public": false,
+      "title": "Secret"
+    }
+  },
+  {
+    "request": "read private other",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 403,
+    "body": {
+      "error": "forbidden: you do not own this recipe"
+    }
+  },
+  {
+    "request": "read private admin",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 403,
+    "body": {
+      "error": "forbidden: you do not own this recipe"
+    }
+  },
+  {
+    "request": "read private bad identity",
+    "method": "GET",
+    "path": "/recipes/2",
+    "status": 401,
+    "body": {
+      "error": "invalid user id in token"
+    }
+  },
+  {
+    "request": "patch unauthenticated",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 401,
+    "body": {
+      "error": "missing or invalid Authorization header"
+    }
+  },
+  {
+    "request": "patch forbidden",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 403,
+    "body": {
+      "error": "forbidden: you do not own this recipe"
+    }
+  },
+  {
+    "request": "patch missing",
+    "method": "PATCH",
+    "path": "/recipes/999",
+    "status": 404,
+    "body": {
+      "error": "recipe not found"
+    }
+  },
+  {
+    "request": "patch empty",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 400,
+    "body": {
+      "error": "a JSON body is required"
+    }
+  },
+  {
+    "request": "patch unknown",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 400,
+    "body": {
+      "error": "nothing to update"
+    }
+  },
+  {
+    "request": "patch duplicate",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 409,
+    "body": {
+      "error": "a recipe with that title already exists"
+    }
+  },
+  {
+    "request": "patch owner",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 200,
+    "body": {
+      "id": 1,
+      "ingredients": "bread",
+      "instructions": "Toast it",
+      "is_public": false,
+      "title": "Toast"
+    }
+  },
+  {
+    "request": "patch admin",
+    "method": "PATCH",
+    "path": "/recipes/1",
+    "status": 200,
+    "body": {
+      "id": 1,
+      "ingredients": "bread",
+      "instructions": "Toast it",
+      "is_public": false,
+      "title": "Admin toast"
+    }
+  },
+  {
+    "request": "delete unauthenticated",
+    "method": "DELETE",
+    "path": "/recipes/1",
+    "status": 401,
+    "body": {
+      "error": "missing or invalid Authorization header"
+    }
+  },
+  {
+    "request": "delete forbidden",
+    "method": "DELETE",
+    "path": "/recipes/1",
+    "status": 403,
+    "body": {
+      "error": "forbidden: you do not own this recipe"
+    }
+  },
+  {
+    "request": "delete owner",
+    "method": "DELETE",
+    "path": "/recipes/1",
+    "status": 204,
+    "body": null
+  },
+  {
+    "request": "delete missing",
+    "method": "DELETE",
+    "path": "/recipes/1",
+    "status": 404,
+    "body": {
+      "error": "recipe not found"
+    }
+  },
+  {
+    "request": "delete admin",
+    "method": "DELETE",
+    "path": "/recipes/2",
+    "status": 204,
+    "body": null
+  },
+  {
+    "request": "list empty",
+    "method": "GET",
+    "path": "/recipes",
+    "status": 200,
+    "body": []
+  }
+]

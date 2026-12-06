@@ -9,7 +9,7 @@ passwords, JSON Web Tokens, ownership rules, and middleware.
 
 ```
 python init_db.py
-python app.py
+python -m flask --app wsgi run
 ```
 
 Requires Python 3.10+ and Flask (`pip install -r requirements.txt`).

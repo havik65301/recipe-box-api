@@ -3,7 +3,7 @@ import os
 
 class Config:
     DEBUG = os.getenv("DEBUG", "False")
-    DATABASE = os.getenv("DATABASE", "./recipes.db")
+    DATABASE = os.getenv("DATABASE", "recipes.db")
 
 class DevelopmentConfig(Config):
     DEBUG = True
@@ -11,6 +11,7 @@ class DevelopmentConfig(Config):
 class TestingConfig(Config):
     DEBUG = False
     TESTING = True
+    DATABASE = "./recipes_test.db"
 
 class ProductionConfig(Config):
     DEBUG = False
