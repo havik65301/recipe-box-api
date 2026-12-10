@@ -4,6 +4,7 @@ import os
 class Config:
     DEBUG = os.getenv("DEBUG", "False")
     DATABASE = os.getenv("DATABASE", "recipes.db")
+    SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///recipes.db")
 
 class DevelopmentConfig(Config):
     DEBUG = True
