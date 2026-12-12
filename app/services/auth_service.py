@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 import jwt
 from app import db
 from security import JWT_SECRET, hash_password, verify_password
+from app.models import User, Recipe
 
 
 class AuthError(Exception):
@@ -20,11 +21,17 @@ def register_user(data):
     password = (data.get("password") or "").strip()
     if not username or not email or not password:
         raise AuthError(required)
+
+    user = User(username=username, email=email, password_hash=hash_password(password))
+    db.session.add(user)
     try:
-        user_id = db.insert_user(username, email, hash_password(password))
-    except db.UserConflictError:
+        db.session.commit()
+    except Exception:
+        # likely a unique constraint violation on username/email
+        db.session.rollback()
         raise AuthError("username or email already taken", "conflict") from None
-    return {"id": user_id, "username": username, "email": email}
+
+    return {"id": user.id, "username": user.username, "email": user.email}
 
 
 def authenticate_user(data):
@@ -34,16 +41,16 @@ def authenticate_user(data):
     password = (data.get("password") or "").strip()
     if not username or not password:
         raise AuthError("username and password are required")
-    user = db.find_user_by_username(username)
-    if not user or not verify_password(user["password_hash"], password):
+    user = User.query.filter_by(username=username).first()
+    if not user or not verify_password(user.password_hash, password):
         raise AuthError("invalid username or password", "credentials")
     token = jwt.encode({
-        "sub": str(user["id"]),
+        "sub": str(user.id),
         "exp": datetime.now(timezone.utc) + timedelta(minutes=60),
-        "role": user["role"],
+        "role": user.role,
     }, JWT_SECRET, algorithm="HS256")
-    return {"message": "login successful", "user_id": user["id"],
-            "username": user["username"], "role": user["role"], "token": token}
+    return {"message": "login successful", "user_id": user.id,
+            "username": user.username, "role": user.role, "token": token}
 
 
 def decode_token(token):

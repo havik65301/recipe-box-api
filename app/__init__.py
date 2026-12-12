@@ -9,7 +9,6 @@ from app.config import (
     TestingConfig,
     ProductionConfig,
 )
-from app.db import close_db, init_db
 from .extensions import db
 
 
@@ -22,9 +21,7 @@ def create_app(config_name="development"):
         "production": ProductionConfig,
     }
     config_class = configs.get(config_name, DevelopmentConfig)
-    app.config.from_object(config_class)   
-
-    db.init_app(app)
+    app.config.from_object(config_class)
 
     from app.routes.auth import auth_bp
     from app.routes.recipes import recipes_bp
@@ -32,9 +29,6 @@ def create_app(config_name="development"):
     app.register_blueprint(auth_bp)
     app.register_blueprint(recipes_bp)
     app.teardown_appcontext(close_db)
-
-    with app.app_context():
-        init_db()
 
     @app.get("/")
     def hello():

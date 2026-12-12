@@ -19,7 +19,7 @@ def list_recipes():
 
 def count_recipes():
     # Match the existing listing's visibility: all stored recipes.
-    return {"count": db.count_recipes()}
+    return {"count": Recipe.query.count()}, 200
 
 
 def get_recipe(recipe_id, user_id=None):
@@ -38,17 +38,22 @@ def create_recipe(user_id, data):
     if not data or not data.get("title") or not data.get("ingredients"):
         return {"error": "title and ingredients are required"}, 400
     try:
-        row = db.insert_recipe(
-            data["title"], data["ingredients"], data.get("instructions", ""),
-            1 if data.get("is_public", True) else 0, user_id,
+        row = Recipe(
+            title=data["title"],
+            ingredients=data["ingredients"],
+            instructions=data.get("instructions", ""),
+            is_public=1 if data.get("is_public", True) else 0,
+            owner_id=user_id
         )
+        db.session.add(row)
+        db.session.commit()
     except db.RecipeConflictError:
         return {"error": "a recipe with that title already exists"}, 409
     return recipe_to_dict(row), 201
 
 
 def authorize_recipe(recipe_id, user_id, role):
-    row = db.get_recipe(recipe_id)
+    row = Recipe.query.get(recipe_id)
     if row is None:
         return {"error": "recipe not found"}, 404
     try:
@@ -73,7 +78,10 @@ def update_recipe(recipe_id, user_id, role, data):
     if not changes:
         return {"error": "nothing to update"}, 400
     try:
-        row = db.update_recipe(recipe_id, changes)
+        row = Recipe.query.get(recipe_id)
+        for attr, value in changes.items():
+            setattr(row, attr, value)
+        db.session.commit()
     except db.RecipeConflictError:
         return {"error": "a recipe with that title already exists"}, 409
     return recipe_to_dict(row), 200
@@ -83,6 +91,11 @@ def delete_recipe(recipe_id, user_id, role):
     error = authorize_recipe(recipe_id, user_id, role)
     if error is not None:
         return error
-    if not db.delete_recipe(recipe_id):
+
+    row = Recipe.query.get(recipe_id)
+    if row is None:
         return {"error": "recipe not found"}, 404
+
+    db.session.delete(row)
+    db.session.commit()
     return None, 204
