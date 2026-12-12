@@ -1,19 +1,20 @@
 """Recipe decisions using plain inputs and (body, status) results."""
 from app import db
+from app.models import Recipe, User
 
 
-def recipe_to_dict(row):
+def recipe_to_dict(recipe):
     return {
-        "id": row["id"],
-        "title": row["title"],
-        "ingredients": row["ingredients"],
-        "instructions": row["instructions"],
-        "is_public": bool(row["is_public"]),
+        "id": recipe.id,
+        "title": recipe.title,
+        "ingredients": recipe.ingredients,
+        "instructions": recipe.instructions,
+        "is_public": bool(recipe.is_public),
     }
 
 
 def list_recipes():
-    return [recipe_to_dict(row) for row in db.list_recipes()], 200
+    return [recipe_to_dict(row) for row in Recipe.query.all()], 200
 
 
 def count_recipes():
@@ -22,13 +23,13 @@ def count_recipes():
 
 
 def get_recipe(recipe_id, user_id=None):
-    row = db.get_recipe(recipe_id)
+    row = Recipe.query.get(recipe_id)
     if row is None:
         return {"error": "recipe not found"}, 404
-    if not row["is_public"]:
+    if not row.is_public:
         if user_id is None:
             return {"error": "missing or invalid Authorization header"}, 401
-        if row["owner_id"] is None or row["owner_id"] != user_id:
+        if row.owner_id is None or row.owner_id != user_id:
             return {"error": "forbidden: you do not own this recipe"}, 403
     return recipe_to_dict(row), 200
 
