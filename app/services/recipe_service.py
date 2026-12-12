@@ -46,11 +46,11 @@ def create_recipe(user_id, data):
             ingredients=data["ingredients"],
             instructions=data.get("instructions", ""),
             is_public=1 if data.get("is_public", True) else 0,
-            owner_id=user_id
+            user_id=user_id
         )
         db.session.add(row)
         db.session.commit()
-    except db.RecipeConflictError:
+    except Exception as e:
         return {"error": "a recipe with that title already exists"}, 409
     return recipe_to_dict(row), 201
 
@@ -63,7 +63,7 @@ def authorize_recipe(recipe_id, user_id, role):
         user_id = int(user_id) if user_id is not None else None
     except (ValueError, TypeError):
         return {"error": "invalid user id in token"}, 401
-    if role != "admin" and (row.owner_id is None or row.owner_id != user_id):
+    if role != "admin" and (row.user_id is None or row.user_id != user_id):
         return {"error": "forbidden: you do not own this recipe"}, 403
     return None
 

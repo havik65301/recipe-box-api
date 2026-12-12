@@ -5,7 +5,7 @@ class Config:
     DEBUG = os.getenv("DEBUG", "False")
     DATABASE = os.getenv("DATABASE", "recipes.db")
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///instance/recipes.db")
-    #SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///instance/recipes_migrations_baseline.db")
+    #SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///instance/fresh_recipes.db")
 
 class DevelopmentConfig(Config):
     DEBUG = True
