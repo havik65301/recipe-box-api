@@ -7,6 +7,7 @@ class User(db.Model):
     email = db.Column(db.String(120), unique=True, nullable=False)
     password_hash = db.Column(db.String(120), nullable=False)
     role = db.Column(db.String(120), nullable=False, default="user")
+    recipes = db.relationship("Recipe", backref="owner", lazy=True)
 
     def __repr__(self):
         return f"<User {self.username}>"
@@ -18,7 +19,7 @@ class Recipe(db.Model):
     ingredients = db.Column(db.Text, nullable=False)
     instructions = db.Column(db.Text, nullable=False, default="")
     is_public = db.Column(db.Integer, default=1, nullable=False)
-    owner_id = db.Column(db.Integer, nullable=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
 
     def __repr__(self):
         return f"<Recipe {self.title}>"

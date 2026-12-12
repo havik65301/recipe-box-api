@@ -37,6 +37,9 @@ def get_recipe(recipe_id, user_id=None):
 def create_recipe(user_id, data):
     if not data or not data.get("title") or not data.get("ingredients"):
         return {"error": "title and ingredients are required"}, 400
+    owner = User.query.get(user_id)
+    if owner is None:
+        return {"error": "owner user does not exist"}, 400
     try:
         row = Recipe(
             title=data["title"],
@@ -60,7 +63,7 @@ def authorize_recipe(recipe_id, user_id, role):
         user_id = int(user_id) if user_id is not None else None
     except (ValueError, TypeError):
         return {"error": "invalid user id in token"}, 401
-    if role != "admin" and (row["owner_id"] is None or row["owner_id"] != user_id):
+    if role != "admin" and (row.owner_id is None or row.owner_id != user_id):
         return {"error": "forbidden: you do not own this recipe"}, 403
     return None
 

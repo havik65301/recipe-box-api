@@ -10,6 +10,7 @@ from app.config import (
     ProductionConfig,
 )
 from .extensions import db
+from .extensions import migrate
 
 
 def create_app(config_name="development"):
@@ -22,13 +23,14 @@ def create_app(config_name="development"):
     }
     config_class = configs.get(config_name, DevelopmentConfig)
     app.config.from_object(config_class)
+    db.init_app(app)
+    migrate.init_app(app, db)
 
     from app.routes.auth import auth_bp
     from app.routes.recipes import recipes_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(recipes_bp)
-    app.teardown_appcontext(close_db)
 
     @app.get("/")
     def hello():
