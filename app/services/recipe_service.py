@@ -57,6 +57,7 @@ def create_recipe(user_id, data):
         )
         db.session.add(row)
         db.session.commit()
+        cache.delete("recipe_list")  # Invalidate the cached recipe list
     except Exception as e:
         return {"error": "a recipe with that title already exists"}, 409
     return recipe_to_dict(row), 201
@@ -92,6 +93,7 @@ def update_recipe(recipe_id, user_id, role, data):
         for attr, value in changes.items():
             setattr(row, attr, value)
         db.session.commit()
+        cache.delete("recipe_list")  # Invalidate the cached recipe list
     except db.RecipeConflictError:
         return {"error": "a recipe with that title already exists"}, 409
     return recipe_to_dict(row), 200
@@ -108,4 +110,5 @@ def delete_recipe(recipe_id, user_id, role):
 
     db.session.delete(row)
     db.session.commit()
+    cache.delete("recipe_list")  # Invalidate the cached recipe list
     return None, 204
