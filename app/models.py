@@ -20,6 +20,18 @@ class Recipe(db.Model):
     instructions = db.Column(db.Text, nullable=False, default="")
     is_public = db.Column(db.Integer, default=1, nullable=False)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    ratings = db.relationship("Rating", backref="recipe", lazy=True)
 
     def __repr__(self):
         return f"<Recipe {self.title}>"
+
+class Rating(db.Model):
+    __tablename__ = "ratings"
+    id = db.Column(db.Integer, primary_key=True)
+    recipe_id = db.Column(db.Integer, db.ForeignKey("recipes.id"), nullable=False)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    rating = db.Column(db.Integer, nullable=False)
+    created_at = db.Column(db.DateTime, default=db.func.current_timestamp())
+
+    def __repr__(self):
+        return f"<Rating {self.rating} for Recipe ID {self.recipe_id} by User ID {self.user_id}>"

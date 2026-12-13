@@ -1,7 +1,7 @@
 """Recipe decisions using plain inputs and (body, status) results."""
 from app import db
 from app.config import Config
-from app.models import Recipe, User
+from app.models import Rating, Recipe, User
 from app.extensions import cache
 
 
@@ -112,3 +112,61 @@ def delete_recipe(recipe_id, user_id, role):
     db.session.commit()
     cache.delete("recipe_list")  # Invalidate the cached recipe list
     return None, 204
+
+def get_recipe_ratings(recipe_id):
+    cache_key = f"recipe_ratings_{recipe_id}"
+
+    # Return the cached summary if it exists.
+    cached_rating = cache.get(cache_key)
+    if cached_rating is not None:
+        return cached_rating, 200
+
+    row = Recipe.query.get(recipe_id)
+
+    if row is None:
+        return {"error": "recipe not found"}, 404
+
+    ratings_count = len(row.ratings)
+    average_rating = (
+        sum(rating.rating for rating in row.ratings) / ratings_count
+        if ratings_count > 0
+        else "Not rated yet"
+    )
+
+    # Build the summary once.
+    ratings_data = {
+        "recipe_id": recipe_id,
+        "average_rating": average_rating,
+        "ratings_count": ratings_count,
+    }
+
+    # Cache the summary for 5 minutes.
+    cache.set(cache_key, ratings_data, timeout=60)
+
+    return ratings_data, 200
+
+def add_recipe_rating(recipe_id, user_id, data):
+    row = Recipe.query.get(recipe_id)
+    if row is None:
+        return {"error": "recipe not found"}, 404
+    if not data or "rating" not in data:
+        return {"error": "rating is required"}, 400
+    try:
+        rating_value = int(data["rating"])
+        if rating_value < 1 or rating_value > 5:
+            raise ValueError("Rating must be between 1 and 5")
+    except (ValueError, TypeError):
+        return {"error": "invalid rating value"}, 400
+
+    # Check if the user has already rated this recipe
+    existing_rating = next((r for r in row.ratings if r.user_id == user_id), None)
+    if existing_rating:
+        existing_rating.rating = rating_value
+    else:
+        new_rating = Rating(recipe_id=recipe_id, user_id=user_id, rating=rating_value)
+        db.session.add(new_rating)
+
+    db.session.commit()
+    cache.delete("recipe_list") # Invalidate the cached recipe list
+    cache.delete(f"recipe_ratings_{recipe_id}")  # Invalidate the cached recipe ratings
+    return {"message": "Rating added/updated successfully"}, 201

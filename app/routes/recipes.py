@@ -52,3 +52,16 @@ def delete_recipe(recipe_id):
     if status == 204:
         return "", status
     return jsonify(body), status
+
+@recipes_bp.get("/<int:recipe_id>/ratings")
+def get_recipe_ratings(recipe_id):
+    body, status = recipe_service.get_recipe_ratings(recipe_id)
+    return jsonify(body), status
+
+@recipes_bp.post("/<int:recipe_id>/ratings")
+@auth_required
+def add_recipe_rating(recipe_id):
+    body, status = recipe_service.add_recipe_rating(
+        recipe_id, g.user_id, request.get_json(silent=True)
+    )
+    return jsonify(body), status
