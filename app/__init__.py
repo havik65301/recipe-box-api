@@ -11,6 +11,7 @@ from app.config import (
 )
 from .extensions import db
 from .extensions import migrate
+from .extensions import cache
 
 
 def create_app(config_name="development"):
@@ -25,6 +26,7 @@ def create_app(config_name="development"):
     app.config.from_object(config_class)
     db.init_app(app)
     migrate.init_app(app, db)
+    cache.init_app(app)
 
     from app.routes.auth import auth_bp
     from app.routes.recipes import recipes_bp

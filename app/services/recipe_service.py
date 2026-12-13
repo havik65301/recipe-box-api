@@ -1,6 +1,8 @@
 """Recipe decisions using plain inputs and (body, status) results."""
 from app import db
+from app.config import Config
 from app.models import Recipe, User
+from app.extensions import cache
 
 
 def recipe_to_dict(recipe):
@@ -14,7 +16,12 @@ def recipe_to_dict(recipe):
 
 
 def list_recipes():
-    return [recipe_to_dict(row) for row in Recipe.query.all()], 200
+    cached_recipes = cache.get("recipe_list")
+    if cached_recipes is not None:
+        return cached_recipes, 200
+    recipes = [recipe_to_dict(row) for row in Recipe.query.all()]
+    cache.set("recipe_list", recipes)
+    return recipes, 200
 
 
 def count_recipes():
