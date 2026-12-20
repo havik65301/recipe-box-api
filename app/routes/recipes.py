@@ -65,3 +65,8 @@ def add_recipe_rating(recipe_id):
         recipe_id, g.user_id, request.get_json(silent=True)
     )
     return jsonify(body), status
+
+@recipes_bp.get("/async-test")
+async def async_test():
+    body, status = await recipe_service.async_test()
+    return jsonify(body), status

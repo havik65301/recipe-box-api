@@ -8,6 +8,7 @@ class Config:
     #SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///instance/fresh_recipes.db
     CACHE_TYPE = "SimpleCache"
     CACHE_DEFAULT_TIMEOUT = 60
+    SLOW_SERVICE_URL = os.getenv("SLOW_SERVICE_URL", "http://127.0.0.1:5001/nutrition")
 
 class DevelopmentConfig(Config):
     DEBUG = True

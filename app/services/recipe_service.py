@@ -1,6 +1,10 @@
 """Recipe decisions using plain inputs and (body, status) results."""
+from flask import current_app
+from flask import jsonify
+import httpx
+import asyncio
+
 from app import db
-from app.config import Config
 from app.models import Rating, Recipe, User
 from app.extensions import cache
 
@@ -170,3 +174,16 @@ def add_recipe_rating(recipe_id, user_id, data):
     cache.delete("recipe_list") # Invalidate the cached recipe list
     cache.delete(f"recipe_ratings_{recipe_id}")  # Invalidate the cached recipe ratings
     return {"message": "Rating added/updated successfully"}, 201
+
+async def async_test():
+    base_url = current_app.config["SLOW_SERVICE_URL"]
+    async with httpx.AsyncClient(base_url=base_url) as client:
+        eggs_task = client.get("/eggs")
+        milk_task = client.get("/milk")
+        r1, r2 = await asyncio.gather(eggs_task, milk_task)
+
+    data = {
+        "eggs": r1.json(),
+        "milk": r2.json()
+    }
+    return data, 200
